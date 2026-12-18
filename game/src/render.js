@@ -60,14 +60,27 @@ function laneHTML(state, laneIndex, ui) {
     : `<div class="empty">${who === 'you' ? 'your cards' : 'Warden’s cards'}</div>`;
   const playable = ui.selectedId != null && lane.you.length < 3 && state.turn === 'you' && !ui.busy;
   const wonCls = result ? (result.winner === 'you' ? 'won-you' : result.winner === 'foe' ? 'won-foe' : '') : '';
+  // Preview: what your power here becomes if the chosen card lands.
+  let preview = '';
+  if (playable) {
+    const card = state.you.hand.find((c) => c.id === ui.selectedId);
+    if (card) {
+      lane.you.push(card);
+      const projected = lanePower(state, laneIndex, 'you');
+      lane.you.pop();
+      preview = `<span class="preview">→ ${projected}</span>`;
+    }
+  }
+  const damage = result && result.winner
+    ? `<div class="damage ${result.winner === 'you' ? 'dealt' : 'taken'}">-${result.margin} ♥</div>` : '';
   return `<section class="lane ${playable ? 'playable' : ''} ${wonCls}" data-lane="${laneIndex}" aria-label="${LANES[laneIndex].name}">
     <div class="side">${side('foe')}</div>
     <div class="banner">
       <span class="pow ${foePow > youPow ? 'lead' : ''}">${foePow}</span>
       <span style="color:${SUITS[LANES[laneIndex].suit].color}">${SUITS[LANES[laneIndex].suit].glyph}</span>
       ${LANES[laneIndex].name.toUpperCase()}
-      <span class="pow ${youPow > foePow ? 'lead' : ''}">${youPow}</span>
-    </div>
+      <span class="pow ${youPow > foePow ? 'lead' : ''}">${youPow}</span>${preview}
+    </div>${damage}
     <div class="side">${side('you')}</div>
   </section>`;
 }

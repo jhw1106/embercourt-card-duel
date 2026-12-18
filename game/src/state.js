@@ -33,6 +33,9 @@ export function draw(side, n) {
     side.hand.push(side.deck.pop());
     drawn++;
   }
+  // Keep the hand readable: grouped by suit, strongest first.
+  const order = { ember: 0, tide: 1, grove: 2, gale: 3 };
+  side.hand.sort((a, b) => order[a.suit] - order[b.suit] || b.rank - a.rank);
   return drawn;
 }
 

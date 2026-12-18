@@ -102,6 +102,33 @@ button.icon { padding: 8px 12px; }
 }
 .lane .banner .pow.lead { color: #ffe89a; border-color: #ffd968; box-shadow: 0 0 12px rgba(255,200,80,.35); }
 .lane .banner .vs { color: #b9a888; font-size: 12px; letter-spacing: .2em; }
+.lane .banner .preview {
+  font-size: 16px; font-weight: bold; color: #7ed957;
+  text-shadow: 0 0 10px rgba(126, 217, 87, .6);
+}
+.lane .damage {
+  position: absolute; left: 50%; top: 44%; transform: translateX(-50%);
+  font-size: 34px; font-weight: bold; z-index: 6; pointer-events: none;
+  animation: damageFloat 1.8s ease forwards;
+}
+.lane .damage.dealt { color: #7ed957; text-shadow: 0 2px 14px rgba(0,0,0,.8), 0 0 22px rgba(126,217,87,.7); }
+.lane .damage.taken { color: #ff5d6c; text-shadow: 0 2px 14px rgba(0,0,0,.8), 0 0 22px rgba(255,93,108,.7); }
+@keyframes damageFloat {
+  0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.7); }
+  18% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.15); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-26px) scale(1); }
+}
+.ember {
+  position: absolute; bottom: -12px; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle, #ffd98a, rgba(255, 122, 60, .0) 70%);
+  animation: emberRise linear infinite;
+}
+@keyframes emberRise {
+  from { transform: translateY(0) translateX(0); opacity: 0; }
+  12% { opacity: .85; }
+  to { transform: translateY(-104vh) translateX(var(--sway, 30px)); opacity: 0; }
+}
 
 /* ---------- cards ---------- */
 .card {

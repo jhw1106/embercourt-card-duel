@@ -8,6 +8,17 @@ import { stageShot } from './shots.js';
 import { newMatch, passTurn, playCard, resolveClash } from './state.js';
 
 const app = document.getElementById('app');
+
+// Drifting embers over the felt — pure CSS animation, seeded once.
+for (let i = 0; i < 26; i++) {
+  const ember = document.createElement('div');
+  ember.className = 'ember';
+  const size = 4 + Math.random() * 9;
+  ember.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;` +
+    `--sway:${(Math.random() * 90 - 45).toFixed(0)}px;` +
+    `animation-duration:${(7 + Math.random() * 9).toFixed(1)}s;animation-delay:${(-Math.random() * 14).toFixed(1)}s`;
+  document.body.appendChild(ember);
+}
 const store = {
   get(key, fallback) {
     try { const v = localStorage.getItem('embercourt.' + key); return v == null ? fallback : JSON.parse(v); }
