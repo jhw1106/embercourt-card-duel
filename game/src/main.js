@@ -3,7 +3,9 @@
 
 import { foeTurn } from './ai.js';
 import { isMuted, setMuted, sfx, startPad } from './audio.js';
-import { endHTML, helpHTML, tableHTML, titleHTML } from './render.js';
+import { boonDraftHTML, endHTML, helpHTML, tableHTML, titleHTML } from './render.js';
+import { applyBoon, draftBoons, wardenDraft } from './boons.js';
+import { refreshWardenIntent } from './intent.js';
 import { stageShot } from './shots.js';
 import { newMatch, passTurn, playCard, resolveClash } from './state.js';
 
@@ -33,7 +35,7 @@ const ui = {
   record: store.get('record', { played: 0, won: 0, lost: 0, drawn: 0 }),
   selectedId: null, busy: false, hint: '', toast: null,
   lastPlayedId: null, shatteringId: null, hurtWho: null, clash: null,
-  muted: store.get('muted', false), helpFrom: 'title',
+  muted: store.get('muted', false), helpFrom: 'title', boonChoices: [],
 };
 setMuted(ui.muted);
 let state = null;
@@ -43,6 +45,7 @@ function render() {
   if (ui.screen === 'title') app.innerHTML = titleHTML(ui);
   else if (ui.screen === 'help') app.innerHTML = helpHTML();
   else if (ui.screen === 'end') app.innerHTML = tableHTML(state, ui) + endHTML(state, ui);
+  else if (ui.screen === 'boon') app.innerHTML = tableHTML(state, ui) + boonDraftHTML(state, ui);
   else app.innerHTML = tableHTML(state, ui);
 }
 
@@ -55,7 +58,8 @@ function toast(title, sub = '', ms = 1500) {
 function startMatch() {
   state = newMatch((Math.random() * 2 ** 31) | 0, ui.difficulty);
   ui.screen = 'table'; ui.selectedId = null; ui.busy = false; ui.clash = null;
-  ui.hint = 'Your move — pick a card, then a gate. Pass when the gates look good.';
+  ui.hint = 'Your move — read the Warden intent, pick a card, then a gate.';
+  refreshWardenIntent(state);
   startPad(); sfx.deal();
   render();
 }
@@ -91,10 +95,24 @@ async function runClash() {
   await wait(1950);
   ui.clash = null; ui.hurtWho = null; ui.lastPlayedId = null; ui.shatteringId = null;
   if (state.phase === 'over') return finishMatch();
-  ui.hint = state.turn === 'you'
-    ? `Round ${state.round} — you open. Drawn 3 cards.`
-    : `Round ${state.round} — the Warden opens.`;
+  // Momentum draft: you pick 1 of 3 boons, the Warden takes its own.
+  ui.boonChoices = draftBoons(state, 'you');
+  ui.screen = 'boon';
   ui.busy = false;
+  sfx.court('grove');
+  render();
+}
+
+async function chooseBoon(id) {
+  const boon = applyBoon(state, 'you', id);
+  const foeBoon = wardenDraft(state);
+  ui.screen = 'table';
+  refreshWardenIntent(state);
+  toast(`⚑ ${boon.name}`, foeBoon ? `The Warden takes ${foeBoon.name}` : '', 1700);
+  ui.hint = state.turn === 'you'
+    ? `Round ${state.round} — you open. Counter the intent, or strike elsewhere.`
+    : `Round ${state.round} — the Warden opens.`;
+  sfx.deal();
   render();
   if (state.turn === 'foe') await foeMove();
 }
@@ -110,6 +128,7 @@ async function foeMove() {
   else { sfx.pass(); ui.hint = 'The Warden passes. Play on, or pass to clash.'; }
   announce(events);
   ui.busy = false;
+  if (!clash && state.phase === 'play') refreshWardenIntent(state);
   render();
   if (state.phase === 'over') return finishMatch();
   if (clash) await runClash();
@@ -177,6 +196,7 @@ app.addEventListener('click', (event) => {
     } else if (action === 'mute') {
       ui.muted = !ui.muted; setMuted(ui.muted); store.set('muted', ui.muted); render();
     } else if (action === 'pass') humanPass();
+    else if (action === 'boon' && ui.screen === 'boon') chooseBoon(actionEl.dataset.boon);
     return;
   }
   if (ui.screen !== 'table') return;
@@ -192,6 +212,11 @@ document.addEventListener('keydown', (event) => {
   if (key === 'h') {
     if (ui.screen === 'help') { ui.screen = ui.helpFrom; } else { ui.helpFrom = ui.screen; ui.screen = 'help'; }
     render(); return;
+  }
+  if (ui.screen === 'boon' && key >= '1' && key <= '3') {
+    const pick = ui.boonChoices[Number(key) - 1];
+    if (pick) chooseBoon(pick.id);
+    return;
   }
   if (ui.screen === 'title' && (key === 'enter' || key === ' ')) { startMatch(); return; }
   if (ui.screen === 'end' && key === 'enter') { startMatch(); return; }

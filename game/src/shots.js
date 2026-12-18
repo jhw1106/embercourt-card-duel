@@ -24,12 +24,31 @@ function playOut(state, plies) {
 export function stageShot(shot, seed) {
   const state = newMatch(seed, 'warden');
   if (shot === 'table') {
-    playOut(state, 9); // gates contested on both sides
-    draw(state.you, 3); draw(state.foe, 2); // a fresh round's draw, hands full again
+    // A busy mid-duel tableau built from real cards: every gate contested on
+    // both sides, a pair combo live, boons drafted, intent telegraphed.
+    const take = (side, suit, rank) => {
+      for (const pile of [side.hand, side.deck]) {
+        const at = pile.findIndex((c) => c.suit === suit && c.rank === rank);
+        if (at >= 0) return pile.splice(at, 1)[0];
+      }
+      return side.deck.pop();
+    };
+    state.lanes[0].you = [take(state.you, 'ember', 7), take(state.you, 'ember', 5)];
+    state.lanes[0].foe = [take(state.foe, 'grove', 8), take(state.foe, 'ember', 6)];
+    state.lanes[1].you = [take(state.you, 'tide', 6), take(state.you, 'gale', 4)];
+    state.lanes[1].foe = [take(state.foe, 'ember', 7), take(state.foe, 'tide', 5)];
+    state.lanes[2].you = [take(state.you, 'grove', 7), take(state.you, 'grove', 3)];
+    state.lanes[2].foe = [take(state.foe, 'tide', 7), take(state.foe, 'gale', 6)];
+    state.you.hand = ['tide', 'gale', 'ember', 'grove'].map((suit, i) => take(state.you, suit, [9, 8, 7, 5][i]))
+      .concat([take(state.you, 'tide', 3), take(state.you, 'gale', 6)]);
+    state.foe.hand = state.foe.hand.slice(0, 6);
+    state.you.boons = ['banner'];
+    state.foe.boons = ['bulwark'];
+    state.intent = { cardId: -1, suit: 'ember', rank: 8, lane: 0 };
     state.you.heart = 23; state.foe.heart = 19; state.round = 3;
     state.you.roundsWon = 1; state.foe.roundsWon = 1;
     state.turn = 'you';
-    return { screen: 'table', state, hint: 'Your move — pick a card, then a gate. Ember beats Grove.' };
+    return { screen: 'table', state, hint: 'Your move — counter the Ember intent with Tide, or combo up.' };
   }
   if (shot === 'win' || shot === 'lose') {
     playOut(state, 10);
@@ -40,6 +59,8 @@ export function stageShot(shot, seed) {
     state.you.roundsWon = shot === 'win' ? 4 : 2;
     state.foe.roundsWon = shot === 'win' ? 2 : 4;
     state.round = 6;
+    state.you.boons = ['banner', 'attune', 'momentum'];
+    state.foe.boons = ['bulwark', 'secondwind'];
     return { screen: 'end', state };
   }
   return { screen: 'title', state };

@@ -10,11 +10,17 @@ Four suits chase each other in a cycle of advantage (Ember burns Grove, Grove
 roots Gale, Gale scatters Tide, Tide quenches Ember): a card in its home gate
 gains +1, a card whose suit beats the rival side's dominant suit gains +2.
 When both pass, the gates clash and each stronger side wounds the rival Heart
-by the margin. Rank-9 court cards strike as they land — burn, draw, mend,
-shatter. Three Warden tempers (Novice, Adept, and a Warden who simulates your
-best reply before committing), procedural WebAudio sound, keyboard/mouse/touch,
-and a record kept in localStorage. No dependencies, no network: plain static
-files under `game/`.
+by the margin — every gate shows a live clash forecast. **The Warden's intent
+is telegraphed**: before your move the table shows the exact suit and gate it
+will commit next, so defence is a decision — counter with the beating suit,
+combo up, or concede the gate. **Suit combos** reward commitment: a pair in
+one gate is +3, a trio +7, a rainbow of three suits +2. After every clash you
+**draft 1 of 3 momentum boons** (War Banner, Bulwark, Second Wind, …) and the
+Warden takes one too; builds stack all match. Rank-9 court cards strike as
+they land — burn, draw, mend, shatter. Three Warden tempers (Novice, Adept,
+and a Warden who simulates your best reply before committing), procedural
+WebAudio sound, keyboard/mouse/touch, and a record kept in localStorage.
+No dependencies, no network: plain static files under `game/`.
 
 ## Run it
 
@@ -33,6 +39,9 @@ Keys: `1`–`8` pick a card, `Q` `W` `E` choose a gate, `Space` pass,
 
 - `game/src/cards.js` — the four suits, deck, court abilities
 - `game/src/state.js` — match rules: turns, lane power, clash, win/lose
+- `game/src/intent.js` — the Warden's telegraphed, binding intent
+- `game/src/combos.js` — pair / trio / rainbow suit combos
+- `game/src/boons.js` — momentum boon draft between rounds
 - `game/src/ai.js` — the Warden's three difficulties
 - `game/src/render.js` — table, title, help and end screens
 - `game/src/audio.js` — synthesized sound, no audio files

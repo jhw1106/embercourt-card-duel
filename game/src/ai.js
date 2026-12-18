@@ -80,6 +80,21 @@ export function chooseMove(state) {
 
 // One full foe turn, clash included. Returns events for the renderer.
 export function foeTurn(state) {
+  // The telegraphed intent is binding: the Warden plays the card it showed
+  // you (unless passing now wins the clash outright).
+  const intent = state.intent;
+  state.intent = null;
+  if (intent && !intent.pass) {
+    const winning = [0, 1, 2].filter((l) => lanePower(state, l, 'foe') > lanePower(state, l, 'you')).length;
+    const card = state.foe.hand.find((c) => c.id === intent.cardId);
+    if (card && state.lanes[intent.lane].foe.length < 3 && !(state.passes === 1 && winning >= 2)) {
+      const events = playCard(state, 'foe', card.id, intent.lane) || [];
+      return { events, clash: false };
+    }
+  }
+  if (intent && intent.pass) {
+    return { events: [{ type: 'pass', who: 'foe' }], clash: passTurn(state, 'foe') };
+  }
   const move = chooseMove(state);
   if (!move) {
     const clash = passTurn(state, 'foe');

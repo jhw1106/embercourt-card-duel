@@ -258,3 +258,104 @@ button.icon { padding: 8px 12px; }
   .lane .side { min-height: 80px; }
   .bar .who { min-width: 0; }
 }
+
+/* ---------- v4: intent, combos, boons, bigger brighter table ---------- */
+body { background: radial-gradient(1200px 680px at 50% 28%, #3a2a6e 0%, #211647 52%, #100a2a 100%); }
+.foehand { height: 46px; }
+.cardback { width: 36px; height: 50px; }
+.intentstrip {
+  --ic: #ffd968; margin: 2px auto 6px; padding: 7px 22px; z-index: 3; position: relative;
+  display: flex; gap: 14px; align-items: baseline; justify-content: center; flex-wrap: wrap;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,.55) 18%, rgba(0,0,0,.55) 82%, transparent);
+  border-top: 2px solid var(--ic); border-bottom: 2px solid var(--ic);
+  box-shadow: 0 0 24px rgba(255,190,80,.18);
+}
+.intentstrip b { font-size: 21px; letter-spacing: .1em; color: var(--ic); text-shadow: 0 2px 10px rgba(0,0,0,.8); }
+.intentstrip span { font-size: 15px; font-style: italic; color: #f3e9d2; }
+.intentstrip.quiet { opacity: .55; }
+.lanes { gap: 14px; padding: 2px 22px; }
+.lane { overflow: hidden; border-width: 2px; }
+.lane::before {
+  content: attr(data-glyph); position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 300px; line-height: 1; opacity: .16; pointer-events: none;
+}
+.lane.suit-ember { background: radial-gradient(420px 300px at 50% 0%, rgba(255,122,60,.5), transparent 70%), linear-gradient(180deg, #5a2410, #2a1208 75%); border-color: rgba(255,122,60,.75); color: #ffb287; }
+.lane.suit-tide  { background: radial-gradient(420px 300px at 50% 0%, rgba(76,195,255,.5), transparent 70%), linear-gradient(180deg, #0e3a5c, #082238 75%); border-color: rgba(76,195,255,.75); color: #9fdcff; }
+.lane.suit-grove { background: radial-gradient(420px 300px at 50% 0%, rgba(126,217,87,.48), transparent 70%), linear-gradient(180deg, #1d4a22, #0f2a13 75%); border-color: rgba(126,217,87,.75); color: #b5f09a; }
+.lane.intent-target { box-shadow: 0 0 0 3px #ff5d6c, 0 0 34px rgba(255,93,108,.55); }
+.intent-flag {
+  position: absolute; top: 8px; right: 10px; z-index: 5; font-size: 14px; font-weight: bold;
+  letter-spacing: .14em; color: #fff; background: #c81e2e; border: 2px solid #ffd9d9;
+  padding: 3px 10px; border-radius: 999px; animation: intentPulse .7s ease-in-out infinite alternate;
+}
+@keyframes intentPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
+.lane .side { min-height: 122px; gap: 10px; position: relative; z-index: 2; }
+.lane .banner { font-size: 18px; font-weight: bold; color: #fff3d6; text-shadow: 0 2px 8px rgba(0,0,0,.85); position: relative; z-index: 2; }
+.lane .banner .pow { min-width: 44px; font-size: 27px; background: rgba(0,0,0,.62); }
+.forecastrow { position: relative; z-index: 2; margin: 1px 0 3px; }
+.forecast { font-size: 16px; font-weight: bold; letter-spacing: .06em; padding: 2px 14px; border-radius: 999px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.35); }
+.forecast.good { color: #8dff6a; border-color: #7ed957; }
+.forecast.bad { color: #ff8b96; border-color: #ff5d6c; }
+.forecast.tied { color: #d8c9a3; }
+.combo {
+  --cc: #ffd968; position: relative; z-index: 2; font-size: 16px; font-weight: bold; letter-spacing: .12em;
+  color: #16102e; background: linear-gradient(180deg, #ffe89a, var(--cc));
+  padding: 3px 16px; border-radius: 999px; border: 2px solid #fff3d6;
+  box-shadow: 0 3px 14px rgba(0,0,0,.55), 0 0 18px rgba(255,205,80,.5);
+  animation: comboPop .5s cubic-bezier(.2,1.6,.4,1);
+}
+@keyframes comboPop { from { transform: scale(.6); opacity: 0; } }
+.card { width: 88px; height: 122px; border-width: 3px; }
+.card .rank { font-size: 31px; }
+.card .rank small { font-size: 18px; }
+.card .glyph { font-size: 62px; }
+.card .suitname { font-size: 12.5px; }
+.card .beater { font-size: 14px; padding: 2px 7px; }
+.hand { min-height: 138px; }
+.hand .card { width: 100px; height: 138px; }
+.hand .card .glyph { font-size: 70px; }
+.hand .card .rank { font-size: 34px; }
+.hint { margin-bottom: 12px; font-size: 16px; }
+.boonchips { display: flex; gap: 6px; flex-wrap: wrap; }
+.boonchip {
+  font-size: 13px; font-weight: bold; color: #16102e; letter-spacing: .04em;
+  background: linear-gradient(180deg, #ffe89a, #e0aa3e); border: 1px solid #fff3d6;
+  padding: 2px 10px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+.featurechips { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+.featurechips span {
+  font-size: 15px; font-weight: bold; color: #ffe89a; letter-spacing: .05em;
+  background: rgba(0,0,0,.45); border: 1.5px solid #c9a227; padding: 6px 16px; border-radius: 999px;
+}
+.boonrow { display: flex; justify-content: center; gap: 16px; margin: 10px 0 6px; }
+.booncard {
+  width: 210px; padding: 22px 16px 16px; border-radius: 16px; text-align: center;
+  background: linear-gradient(170deg, #4a3673, #241645 75%); border: 2px solid #c9a227;
+  transition: transform .15s, box-shadow .15s;
+}
+.booncard:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 16px 34px rgba(0,0,0,.6), 0 0 28px rgba(255,205,80,.5); }
+.boonicon { font-size: 52px; color: #ffd968; line-height: 1.1; text-shadow: 0 0 22px rgba(255,205,80,.7); }
+.boonname { font-size: 22px; font-weight: bold; letter-spacing: .06em; color: #ffe89a; margin: 6px 0; }
+.boontext { font-size: 15.5px; line-height: 1.45; color: #f3e9d2; min-height: 66px; }
+.boonkey { font-size: 12px; color: #b9a888; letter-spacing: .2em; text-transform: uppercase; }
+
+/* v4 fit: keep the whole table inside 1280x800 */
+.bar { padding: 5px 18px; }
+.avatar { width: 38px; height: 38px; font-size: 19px; }
+.foehand { height: 40px; }
+.cardback { width: 32px; height: 44px; }
+.intentstrip { padding: 5px 20px; margin-bottom: 5px; }
+.intentstrip b { font-size: 19px; }
+.lane .side { min-height: 110px; }
+.card { width: 80px; height: 110px; }
+.card .glyph { font-size: 54px; }
+.card .rank { font-size: 28px; }
+.hand { min-height: 126px; }
+.hand .card { width: 92px; height: 126px; }
+.hand .card .glyph { font-size: 62px; }
+.handwrap { padding-bottom: 8px; }
+.hint { margin-bottom: 8px; }
+.combo { font-size: 14px; padding: 2px 13px; }
+.lane .banner .pow { font-size: 24px; min-width: 40px; }
+.forecast { font-size: 14.5px; }
+.lane { justify-content: space-evenly; }

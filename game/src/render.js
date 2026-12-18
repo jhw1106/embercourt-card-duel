@@ -4,6 +4,9 @@
 
 import { COURT_TEXT, LANES, SUITS } from './cards.js';
 import { lanePower } from './state.js';
+import { comboFor } from './combos.js';
+import { boonById } from './boons.js';
+import { intentText } from './intent.js';
 
 export const DIFFICULTIES = [
   { id: 'novice', name: 'Novice', desc: 'A friendly Warden, still learning the gates' },
@@ -73,14 +76,31 @@ function laneHTML(state, laneIndex, ui) {
   }
   const damage = result && result.winner
     ? `<div class="damage ${result.winner === 'you' ? 'dealt' : 'taken'}">-${result.margin} ♥</div>` : '';
-  return `<section class="lane ${playable ? 'playable' : ''} ${wonCls}" data-lane="${laneIndex}" aria-label="${LANES[laneIndex].name}">
-    <div class="side">${side('foe')}</div>
+  const comboBadge = (who) => {
+    const combo = comboFor(lane[who]);
+    if (!combo) return '';
+    const glyph = combo.suit ? SUITS[combo.suit].glyph.repeat(combo.kind === 'trio' ? 3 : 2) : '✦✦✦';
+    const colour = combo.suit ? SUITS[combo.suit].color : '#ffd968';
+    return `<div class="combo ${who}" style="--cc:${colour}">${glyph} ${combo.label} +${combo.bonus}</div>`;
+  };
+  const margin = Math.min(7, Math.abs(youPow - foePow));
+  const forecast = youPow === foePow
+    ? '<span class="forecast tied">clash: tied gate</span>'
+    : youPow > foePow
+      ? `<span class="forecast good">clash: Warden −${margin} ♥</span>`
+      : `<span class="forecast bad">clash: you −${margin} ♥</span>`;
+  const targeted = state.intent && !state.intent.pass && state.intent.lane === laneIndex;
+  return `<section class="lane suit-${LANES[laneIndex].suit} ${playable ? 'playable' : ''} ${wonCls} ${targeted ? 'intent-target' : ''}" data-lane="${laneIndex}" data-glyph="${SUITS[LANES[laneIndex].suit].glyph}" aria-label="${LANES[laneIndex].name}">
+    ${targeted ? '<div class="intent-flag">⚠ INTENT</div>' : ''}
+    <div class="side">${side('foe')}</div>${comboBadge('foe')}
     <div class="banner">
       <span class="pow ${foePow > youPow ? 'lead' : ''}">${foePow}</span>
       <span style="color:${SUITS[LANES[laneIndex].suit].color}">${SUITS[LANES[laneIndex].suit].glyph}</span>
       ${LANES[laneIndex].name.toUpperCase()}
       <span class="pow ${youPow > foePow ? 'lead' : ''}">${youPow}</span>${preview}
     </div>${damage}
+    <div class="forecastrow">${forecast}</div>
+    ${comboBadge('you')}
     <div class="side">${side('you')}</div>
   </section>`;
 }
@@ -97,7 +117,8 @@ function barHTML(state, ui, who) {
       </div>
     </div>
     <div class="heart ${hurt}"><span class="pip">♥</span>${Math.max(0, side.heart)}</div>
-    <div class="deckcount">deck ${side.deck.length} · hand ${side.hand.length}</div>`;
+    <div class="deckcount">deck ${side.deck.length} · hand ${side.hand.length}</div>
+    <div class="boonchips">${(side.boons || []).map((id) => { const b = boonById(id); return b ? `<span class="boonchip" title="${esc(b.name)} — ${esc(b.text)}">${b.icon} ${esc(b.name)}</span>` : ''; }).join('')}</div>`;
 }
 
 export function tableHTML(state, ui) {
@@ -129,6 +150,9 @@ export function tableHTML(state, ui) {
     </div>
   </header>
   <div class="foehand">${foeBacks}</div>
+  ${(() => { const it = intentText(state); return it && state.phase === 'play'
+    ? `<div class="intentstrip" ${it.suit ? `style="--ic:${SUITS[it.suit].color}"` : ''}><b>${esc(it.headline)}</b><span>${esc(it.sub)}</span></div>`
+    : '<div class="intentstrip quiet"><b>WARDEN INTENT: —</b><span>revealed before your move</span></div>'; })()}
   <main class="lanes">${[0, 1, 2].map((i) => laneHTML(state, i, ui)).join('')}</main>
   <div class="bar" style="padding-top:2px">
     ${barHTML(state, ui, 'you')}
@@ -157,6 +181,7 @@ export function titleHTML(ui) {
     <div class="suitrow">${showcase}</div>
     <div class="cycle"><b>▲ Ember</b> burns <b>❧ Grove</b> · <b>❧ Grove</b> roots <b>≋ Gale</b> ·
       <b>≋ Gale</b> scatters <b>◠ Tide</b> · <b>◠ Tide</b> quenches <b>▲ Ember</b></div>
+    <div class="featurechips"><span>⚠ Warden intent telegraphs</span><span>▲▲ Suit combos +3/+7</span><span>⚑ Boon draft every round</span><span>♛ Court abilities</span></div>
     <div class="diffrow">${diffs}</div>
     <button class="primary" data-action="start">Begin the duel</button>
     <div style="margin-top:14px"><button data-action="help">How to play</button></div>
@@ -177,6 +202,13 @@ export function helpHTML() {
           Tied gates wound no one. Played cards are then discarded; draw 3 and fight the next round.</li>
       <li><b>♛ Court cards</b> (rank 9) strike as they land: Ember burns for 2, Tide draws 2,
           Grove mends 3, Gale shatters the weakest rival card in its gate.</li>
+      <li><b>⚠ Warden intent:</b> before your move the table shows the exact suit and gate the
+          Warden will commit next. Counter it with the beating suit (+2), combo up in that
+          gate, or concede the gate and strike elsewhere.</li>
+      <li><b>Suit combos:</b> two cards of a suit in one gate are a <b>pair (+3)</b>, three a
+          <b>trio (+7)</b>, three different suits a <b>rainbow (+2)</b> — for both sides.</li>
+      <li><b>⚑ Boons:</b> after every clash you draft <b>1 of 3 boons</b> (War Banner, Bulwark,
+          Second Wind…) and the Warden takes one too. They stack all match.</li>
       <li>Passing early banks your cards but hands the Warden the last word; feeding a lost gate
           only deepens the wound. Winning a round yields the first play of the next.</li>
       <li>Keys: <b>1–8</b> pick a card, <b>Q W E</b> choose a gate, <b>Space</b> pass, <b>H</b> help, <b>M</b> sound.
@@ -206,5 +238,22 @@ export function endHTML(state, ui) {
     <button class="primary" data-action="start">Duel again</button>
     <div style="margin-top:14px"><button data-action="title">Title screen</button></div>
     <div class="record">Record: ${ui.record.won} won · ${ui.record.lost} lost · ${ui.record.drawn} drawn</div>
+  </div></div>`;
+}
+
+export function boonDraftHTML(state, ui) {
+  const cards = (ui.boonChoices || []).map((b, i) =>
+    `<button class="booncard" data-action="boon" data-boon="${b.id}">
+       <div class="boonicon">${b.icon}</div>
+       <div class="boonname">${esc(b.name)}</div>
+       <div class="boontext">${esc(b.text)}</div>
+       <div class="boonkey">key ${i + 1}</div>
+     </button>`).join('');
+  return `<div class="screen"><div class="panel">
+    <div class="bigpip" style="color:#ffd968">⚑</div>
+    <h2>CHOOSE A BOON</h2>
+    <div class="tagline">Round ${state.round} begins — momentum is yours to shape. The Warden drafts too.</div>
+    <div class="boonrow">${cards}</div>
+    <div class="record">Your boons: ${(state.you.boons || []).map((id) => boonById(id)?.name).join(' · ') || 'none yet'} &nbsp;|&nbsp; Warden: ${(state.foe.boons || []).map((id) => boonById(id)?.name).join(' · ') || 'none yet'}</div>
   </div></div>`;
 }
