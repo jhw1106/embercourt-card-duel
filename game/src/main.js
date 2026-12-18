@@ -66,7 +66,7 @@ function announce(events) {
       toast('♛ Court strikes', e.text, 1600);
       if (e.suit === 'gale' && e.shattered) { ui.shatteringId = e.shattered.id; sfx.shatter(); }
       else if (e.suit === 'grove') sfx.heal();
-      else sfx.court();
+      else sfx.court(e.suit);
     }
     if (e.type === 'play') ui.lastPlayedId = e.card.id;
   }

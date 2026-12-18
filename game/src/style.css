@@ -31,6 +31,11 @@ body {
   border: 2px solid #c9a227; background: radial-gradient(circle at 35% 30%, #4a3673, #221845);
   box-shadow: 0 2px 10px rgba(0,0,0,.5);
 }
+.avatar.thinking { animation: thinkingPulse .8s ease-in-out infinite alternate; }
+@keyframes thinkingPulse {
+  from { box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+  to { box-shadow: 0 2px 10px rgba(0,0,0,.5), 0 0 18px rgba(255,205,80,.75); }
+}
 .who .name { font-size: 17px; letter-spacing: .04em; }
 .who .sub { font-size: 12px; color: #b9a888; font-style: italic; }
 .heart {

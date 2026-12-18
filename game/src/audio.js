@@ -62,8 +62,11 @@ export const sfx = {
   foePlay:() => { noise({ dur: 0.10, gain: 0.12, from: 1800, to: 420 });
                   tone(120, { type: 'sine', dur: 0.14, gain: 0.16, slideTo: 70 }); },
   pass:   () => tone(330, { type: 'triangle', dur: 0.16, gain: 0.10, slideTo: 247 }),
-  court:  () => [880, 1174, 1568].forEach((f, i) =>
-                  tone(f, { type: 'triangle', dur: 0.35, gain: 0.12, delay: i * 0.07 })),
+  court:  (suit) => {
+    const base = { ember: 740, tide: 587, grove: 659, gale: 988 }[suit] || 880;
+    [1, 1.335, 1.782].forEach((ratio, i) =>
+      tone(base * ratio, { type: 'triangle', dur: 0.35, gain: 0.12, delay: i * 0.07 }));
+  },
   shatter:() => { noise({ dur: 0.3, gain: 0.2, from: 6000, to: 900 });
                   tone(2093, { type: 'square', dur: 0.2, gain: 0.05, slideTo: 740 }); },
   clash:  () => { noise({ dur: 0.35, gain: 0.22, from: 900, to: 160 });

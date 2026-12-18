@@ -90,7 +90,7 @@ function barHTML(state, ui, who) {
   const isYou = who === 'you';
   const hurt = ui.hurtWho === who ? 'hurt' : '';
   return `<div class="who">
-      <div class="avatar">${isYou ? '♞' : '♜'}</div>
+      <div class="avatar ${!isYou && ui.busy ? 'thinking' : ''}">${isYou ? '♞' : '♜'}</div>
       <div>
         <div class="name">${isYou ? 'You' : 'The Warden'}</div>
         <div class="sub">${isYou ? 'challenger of the court' : DIFFICULTIES.find((d) => d.id === state.difficulty).desc}</div>
@@ -137,7 +137,7 @@ export function tableHTML(state, ui) {
     </div>
   </div>
   <div class="handwrap">
-    <div class="hint">${esc(ui.hint || '')}</div>
+    <div class="hint" role="status" aria-live="polite">${esc(ui.hint || '')}</div>
     <div class="hand">${hand || '<div class="empty" style="color:#b9a888;font-style:italic">no cards left — pass to clash</div>'}</div>
   </div>
   <div class="toast ${ui.toast ? 'show' : ''}">${ui.toast ? esc(ui.toast.title) + (ui.toast.sub ? `<small>${esc(ui.toast.sub)}</small>` : '') : ''}</div>`;
